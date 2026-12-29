@@ -1,0 +1,58 @@
+COMO PUBLICAR E SINCRONIZAR  (faça no computador)
+Os nomes dos menus podem mudar um pouco com o tempo.
+
+ANTES DE COMEÇAR
+Se já anotou dados reais no app antigo, abra-o e clique em "Exportar backup".
+
+PASSO 1 - Criar o projeto no Firebase
+1. Acesse https://console.firebase.google.com com sua conta Google.
+2. Crie um projeto (ex.: financas-casal). Pode desativar o Google Analytics.
+   Fique no plano gratuito (Spark); não cadastre cartão.
+3. Na tela inicial do projeto, adicione um app da Web (ícone </>). Dê um nome.
+4. O Firebase mostra um bloco "const firebaseConfig = { ... }".
+5. Abra o arquivo firebase-config.js no Bloco de Notas e, na ÚLTIMA linha,
+   troque "null" pelo conteúdo entre chaves. Fica assim:
+       const CONFIG_FIREBASE = {
+         apiKey: "...",
+         ...
+       };
+   Salve o arquivo.
+
+PASSO 2 - Ativar o login
+No Firebase: Authentication > Começar > Método de login > Google > Ativar > Salvar.
+
+PASSO 3 - Criar o banco de dados e proteger
+1. Firestore Database > Criar banco de dados (edição Standard).
+2. Local: southamerica-east1 (São Paulo). Escolha o modo de PRODUÇÃO.
+3. Aba "Regras": apague o que houver e cole o conteúdo de regras-firestore.txt.
+4. Troque os dois e-mails de exemplo pelos de vocês. Clique em "Publicar".
+   Faça isso só no site do Firebase, para os e-mails não ficarem no GitHub.
+
+PASSO 4 - Publicar no GitHub
+1. Crie uma conta em https://github.com
+2. "New repository" > nome: app-financas > marque "Public" > Create.
+3. Clique em "uploading an existing file", arraste todos os arquivos DE DENTRO
+   da pasta app-financas (não a pasta) e clique em "Commit changes".
+4. No repositório: Settings > Pages > Source: "Deploy from a branch" >
+   Branch: main, pasta / (root) > Save.
+5. Espere alguns minutos. O link aparece nessa mesma tela:
+   https://SEUUSUARIO.github.io/app-financas/
+
+PASSO 5 - Autorizar o link no Firebase
+Authentication > Configurações > Domínios autorizados > Adicionar domínio:
+SEUUSUARIO.github.io   (sem https:// e sem /app-financas)
+
+PASSO 6 - Usar
+1. Abra o link e entre com o Google.
+2. Se tiver backup, importe AGORA, antes de vocês começarem a anotar.
+3. Mande o link para a sua noiva. Ela entra com o e-mail que está nas regras.
+4. No celular, abra o link no navegador e use "Adicionar à tela inicial".
+
+TESTE ANTES DE CONFIAR
+- Anote um valor de teste no seu aparelho e veja se aparece no dela.
+- Peça para alguém com outro e-mail tentar entrar: deve ser recusado.
+
+SEM INTERNET
+Abra o app uma vez com internet e recarregue a página. Depois disso ele deve
+abrir offline, e o que você anotar é enviado quando a conexão voltar.
+No alto da tela aparece "Sincronizado", "Aguardando envio" ou "Sem conexão".

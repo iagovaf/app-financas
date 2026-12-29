@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Minhas Finanças</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Ícones do app: cada um é usado com <use href="#i-nome"> -->
+  <svg xmlns="http://www.w3.org/2000/svg" hidden>
+    <symbol id="i-visao" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M3 20h18"/></symbol>
+    <symbol id="i-movimentacoes" viewBox="0 0 24 24"><path d="M4 8h15l-4-4M20 16H5l4 4"/></symbol>
+    <symbol id="i-orcamento" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M16 3.9A9 9 0 0 1 20.1 8H16z"/></symbol>
+    <symbol id="i-contas" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></symbol>
+    <symbol id="i-dividas" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></symbol>
+    <symbol id="i-caixinhas" viewBox="0 0 24 24"><path d="M4 8h16v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM3 4h18v4H3zM10 12h4"/></symbol>
+    <symbol id="i-meta" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+    <symbol id="i-editar" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></symbol>
+    <symbol id="i-excluir" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+    <symbol id="i-anterior" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+    <symbol id="i-seguinte" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  </svg>
+
+  <div class="faixa">
+  <header class="topo">
+    <h1>Minhas Finanças</h1>
+    <span id="estado-nuvem" role="status"></span>
+    <div class="acoes-topo">
+      <button type="button" class="botao secundario" id="botao-exemplo">Carregar dados de exemplo</button>
+      <button type="button" class="botao texto" id="botao-exportar">Exportar backup</button>
+      <button type="button" class="botao texto" id="botao-importar">Importar backup</button>
+      <button type="button" class="botao texto" id="botao-apagar-tudo">Apagar esta aba</button>
+      <button type="button" class="botao texto" id="botao-sair" hidden>Sair</button>
+      <input type="file" id="arquivo-backup" accept=".json,application/json" hidden>
+    </div>
+  </header>
+  </div>
+
+  <!-- De quem são os dados que estão na tela -->
+  <nav class="perfis" aria-label="Escolher aba">
+    <button type="button" class="perfil" data-perfil="iago">Iago</button>
+    <button type="button" class="perfil" data-perfil="ravena">Ravena</button>
+    <button type="button" class="perfil" data-perfil="casal">Casal</button>
+  </nav>
+
+  <nav class="abas" aria-label="Telas do app">
+    <button type="button" class="aba ativa" data-tela="visao-geral"><svg class="icone" aria-hidden="true"><use href="#i-visao"/></svg>Visão geral</button>
+    <button type="button" class="aba" data-tela="movimentacoes"><svg class="icone" aria-hidden="true"><use href="#i-movimentacoes"/></svg>Movimentações</button>
+    <button type="button" class="aba" data-tela="orcamento"><svg class="icone" aria-hidden="true"><use href="#i-orcamento"/></svg>Orçamento</button>
+    <button type="button" class="aba" data-tela="contas"><svg class="icone" aria-hidden="true"><use href="#i-contas"/></svg>Contas fixas</button>
+    <button type="button" class="aba" data-tela="dividas"><svg class="icone" aria-hidden="true"><use href="#i-dividas"/></svg>Dívidas</button>
+    <button type="button" class="aba" data-tela="caixinhas"><svg class="icone" aria-hidden="true"><use href="#i-caixinhas"/></svg>Caixinhas</button>
+    <button type="button" class="aba" data-tela="meta"><svg class="icone" aria-hidden="true"><use href="#i-meta"/></svg><span class="nome-meta">Meta</span></button>
+  </nav>
+
+  <main>
+    <!-- Seletor de mês: usado na Visão geral e nas Movimentações -->
+    <div class="seletor-mes" id="seletor-mes">
+      <button type="button" class="botao-redondo" id="botao-mes-anterior" aria-label="Mês anterior"><svg class="icone" aria-hidden="true"><use href="#i-anterior"/></svg></button>
+      <strong id="nome-do-mes" aria-live="polite"></strong>
+      <button type="button" class="botao-redondo" id="botao-mes-seguinte" aria-label="Próximo mês"><svg class="icone" aria-hidden="true"><use href="#i-seguinte"/></svg></button>
+    </div>
+
+    <!-- 1. VISÃO GERAL -->
+    <section class="tela" id="tela-visao-geral">
+      <div class="grade-resumo" id="resumo-do-mes"></div>
+      <div id="alertas-do-mes"></div>
+      <article class="cartao">
+        <h2>Orçamento do mês</h2>
+        <div id="orcamento-geral"></div>
+      </article>
+      <div class="grade-dupla">
+        <article class="cartao">
+          <h2>Gastos por categoria</h2>
+          <div id="grafico-categorias"></div>
+        </article>
+        <article class="cartao">
+          <h2>Últimos 6 meses</h2>
+          <div id="grafico-meses"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 2. MOVIMENTAÇÕES -->
+    <section class="tela" id="tela-movimentacoes" hidden>
+      <div class="barra-acoes">
+        <button type="button" class="botao entrada" id="botao-nova-entrada">+ Entrada</button>
+        <button type="button" class="botao saida" id="botao-nova-saida">+ Saída</button>
+      </div>
+      <article class="cartao">
+        <div id="lista-movimentacoes"></div>
+      </article>
+    </section>
+
+    <!-- ORÇAMENTO -->
+    <section class="tela" id="tela-orcamento" hidden>
+      <div class="barra-acoes">
+        <button type="button" class="botao principal" id="botao-nova-categoria">+ Categoria</button>
+      </div>
+      <article class="cartao">
+        <h2>Orçamento por categoria</h2>
+        <p class="dica" id="resumo-orcamento"></p>
+        <div id="lista-orcamento"></div>
+      </article>
+    </section>
+
+    <!-- CONTAS FIXAS -->
+    <section class="tela" id="tela-contas" hidden>
+      <div class="barra-acoes">
+        <button type="button" class="botao principal" id="botao-nova-conta">+ Conta fixa</button>
+      </div>
+      <article class="cartao"><div id="lista-contas"></div></article>
+    </section>
+
+    <!-- DÍVIDAS E PARCELAS -->
+    <section class="tela" id="tela-dividas" hidden>
+      <div class="barra-acoes">
+        <button type="button" class="botao principal" id="botao-nova-divida">+ Dívida ou parcelamento</button>
+      </div>
+      <p class="dica" id="resumo-dividas"></p>
+      <div class="grade-caixinhas" id="lista-dividas"></div>
+      <article class="cartao">
+        <h2>Próximos 6 meses já comprometidos</h2>
+        <p class="dica">Parcelas e contas fixas que ainda não foram pagas.</p>
+        <div id="comprometido"></div>
+      </article>
+    </section>
+
+    <!-- 3. CAIXINHAS -->
+    <section class="tela" id="tela-caixinhas" hidden>
+      <div class="barra-acoes">
+        <button type="button" class="botao principal" id="botao-nova-caixinha">+ Nova caixinha</button>
+      </div>
+      <p class="dica" id="resumo-caixinhas"></p>
+      <div class="grade-caixinhas" id="lista-caixinhas"></div>
+    </section>
+
+    <!-- 4. META -->
+    <section class="tela" id="tela-meta" hidden>
+      <article class="cartao" id="painel-meta"></article>
+      <article class="cartao">
+        <h2>Ajustar a meta</h2>
+        <form id="formulario-meta" class="formulario">
+          <label>Quero ter no total (R$)
+            <input type="text" inputmode="decimal" id="meta-valor" placeholder="Ex.: 60.000,00" required>
+          </label>
+          <label>Até
+            <input type="month" id="meta-prazo" required>
+          </label>
+          <label>Quanto eu já tinha antes de começar a anotar (R$)
+            <input type="text" inputmode="decimal" id="meta-saldo-inicial" placeholder="Ex.: 5.000,00">
+          </label>
+          <button type="submit" class="botao principal">Salvar meta</button>
+        </form>
+      </article>
+    </section>
+  </main>
+
+  <!-- Janela única para todos os formulários (o app.js monta os campos) -->
+  <dialog id="janela">
+    <form id="formulario-janela" class="formulario">
+      <h2 id="titulo-janela"></h2>
+      <div id="campos-janela" class="formulario"></div>
+      <p class="erro" id="erro-janela" role="alert"></p>
+      <div class="botoes-janela">
+        <button type="button" class="botao texto" id="botao-cancelar">Cancelar</button>
+        <button type="submit" class="botao principal">Salvar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="aviso" id="aviso" role="status"></div>
+
+  <!-- Só aparece quando o Firebase está configurado -->
+  <div class="tela-login" id="tela-login" hidden>
+    <div class="cartao">
+      <h2>Minhas Finanças</h2>
+      <p class="dica" id="mensagem-login">Conectando...</p>
+      <button type="button" class="botao principal" id="botao-entrar" hidden>Entrar com Google</button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script src="planejamento.js"></script>
+  <script src="backup.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="nuvem.js"></script>
+</body>
+</html>
